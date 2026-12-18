@@ -1,0 +1,78 @@
+schema_version: 2
+manifest_role: submitted-input
+profile: standalone
+app_id: io.github.nimiplatform.anki
+public_slug: anki
+carriers:
+  - managed-web
+  - web
+routing_mode: spa
+surface_tone: auto
+access_mode: guest-preview
+locales:
+  en:
+    display_name: Anki
+    summary: Local-first spaced repetition studio with a real FSRS scheduler, Basic/Reversed/Cloze cards, hierarchical decks, card browser, retention analytics, TSV/CSV/JSON import-export, on-demand Nimi AI Flashcard & Mnemonic Tutor, and cross-app decks integration.
+  zh:
+    display_name: Anki 间隔重复记忆
+    summary: 本地优先的间隔重复学习工作室，内置真实 FSRS 记忆调度引擎、基础/反向/填空卡片、多级牌组、卡片浏览器、记忆留存统计图表、TSV/CSV/JSON 导入导出、按需 Nimi AI 制卡与助记导师以及跨应用牌组接口。
+app_access:
+  - runtime.consume
+  - integration.provide
+ai_slots:
+  - slot_id: flashcard_tutor
+    capability_contract: text.generate
+    label: AI Flashcard & Mnemonic Tutor
+    description: Converts raw study notes or topics into atomic Basic and Cloze FSRS flashcards and generates explanations and memorable mnemonics for hard or leech cards.
+    required: true
+remote_access:
+  mode: direct
+storage_policy:
+  kind: nimi-mediated-default
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build
+  test_command: pnpm run test:app
+  targets:
+    desktop-universal:
+      payload_path: dist/renderer
+      runtime_entry: payload/index.html
+      build_command: pnpm run build
+    web:
+      payload_path: dist-web
+      runtime_entry: payload/index.html
+      build_command: pnpm run build:web
+local_development:
+  electron:
+    renderer_origin: http://127.0.0.1:4498
+  web:
+    command: pnpm run dev:web
+    local_port: 4498
+safety_profile:
+  intended_audience: general
+  content_descriptors: []
+  ai:
+    direct_interaction: true
+    interaction_notice: present
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - modality: text
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: present
+        export_visible_marking: absent
+        machine_readable_marking: absent
+  data_practices:
+    publisher_direct_external_network: false
+    telemetry: []
+    third_party_account: none
+    user_content_sharing: none
+    commercial_features: []
+    sensitive_data_categories: []
+  high_impact_decision_uses: []
+metadata:
+  icon: assets/icon.png
+  author: Damien Elmes and Anki contributors; Nimi adaptation contributors
+  homepage_url: https://github.com/nimiplatform/anki
+  support_url: https://github.com/nimiplatform/anki/issues

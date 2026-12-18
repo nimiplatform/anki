@@ -1,33 +1,31 @@
-# Anki
+# Anki (Nimi Local-First Edition)
 
-[![Build Status](https://github.com/ankitects/anki/actions/workflows/ci.yml/badge.svg)](https://github.com/ankitects/anki/actions/workflows/ci.yml)
-[![Documentation](https://img.shields.io/badge/docs-dev--docs.ankiweb.net-blue)](https://dev-docs.ankiweb.net/en/latest/)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=ankitects_anki&metric=coverage)](https://sonarcloud.io/summary/new_code?id=ankitects_anki)
+Local-first spaced repetition flashcard studio adapted from AGPL-3.0 [Anki](https://apps.ankiweb.net) (upstream [ankitects/anki](https://github.com/ankitects/anki), baseline commit `fd8bcb4`) for Nimi v2 (`managed-web` + `web`).
 
-This repo contains the source code for the computer version of
-[Anki](https://apps.ankiweb.net).
+## Architecture
 
-## About
+- **Core FSRS Engine (`src/core/fsrs.ts`)**: Real Free Spaced Repetition Scheduler computing stability ($S$), difficulty ($D$), retrievability ($R = (1 + F \cdot t / S)^C$), and next-interval previews for `1 Again`, `2 Hard`, `3 Good`, and `4 Easy`.
+- **Card Templates (`src/core/cloze.ts`)**: Basic, Reversed, and authentic Anki Cloze Deletion (`{{c1::answer::hint}}`).
+- **Portability & Analytics (`src/core/portability.ts`, `src/core/analytics.ts`)**: Anki TSV / CSV / JSON deck export & import persisted in `localStorage`, plus SVG Review Heatmap, Future Due Forecast, True Retention %, and Interval Distribution.
+- **Nimi v2 Non-Intrusive Integration (`src/nimi/`)**:
+  - Sibling `<nimi-shell app-id="io.github.nimiplatform.anki"></nimi-shell>` mounted next to `#root`.
+  - On-demand `flashcard_tutor` text slot (`src/nimi/tutor.ts`) with `<nimi-model-pill slot-id="flashcard_tutor">` mounted strictly inside the AI Flashcard & Mnemonic Tutor drawer.
+  - Cross-app provider `io.github.nimiplatform.anki.decks.v1` (`src/nimi/decks-provider.ts`) exposing `decks.list` and `decks.add_cards`.
 
-Anki is a spaced repetition program. Please see the [website](https://apps.ankiweb.net) to learn more.
+## Development
 
-## Getting Started
-
-### Contributing
-
-Want to contribute to Anki? Check out the [Contribution Guidelines](./docs/contributing.md).
-
-For more information on building and developing, please see [Development](./docs/development.md).
-
-#### Contributors
-
-The following people have contributed to Anki: [CONTRIBUTORS](./CONTRIBUTORS)
-
-### Anki Betas
-
-If you'd like to try development builds of Anki but don't feel comfortable
-building the code, please see [Anki betas](https://docs.ankiweb.net/releases/betas/intro).
+```bash
+pnpm install
+pnpm exec nimi-app sync
+pnpm run dev:web
+pnpm exec tsc --noEmit
+pnpm test
+pnpm run build
+pnpm run build:web
+pnpm exec nimi-app check --json
+pnpm exec nimi-app pack --target desktop-universal --json
+```
 
 ## License
 
-Anki's license: [LICENSE](./LICENSE)
+Licensed under the GNU Affero General Public License v3.0 or later ([LICENSE](./LICENSE)). See [CONTRIBUTORS](./CONTRIBUTORS) for upstream Anki contributors.
