@@ -1,9 +1,9 @@
 // @vitest-environment node
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const repoRoot = path.resolve(process.cwd());
 const exeName = process.platform === 'win32' ? 'nimi-anki-server.exe' : 'nimi-anki-server';
@@ -17,6 +17,24 @@ function findSidecarBinary(): string | null {
     if (existsSync(candidate)) return candidate;
   }
   return null;
+}
+
+function ensureSidecarBinary(): string {
+  const existing = findSidecarBinary();
+  if (existing) return existing;
+  execFileSync(
+    process.execPath,
+    [path.join(repoRoot, 'scripts', 'build-rslib-server.mjs'), '--if-missing'],
+    {
+      cwd: repoRoot,
+      stdio: 'inherit',
+    },
+  );
+  const built = findSidecarBinary();
+  if (!built) {
+    throw new Error(`Expected compiled ${exeName} binary after running build-rslib-server.mjs --if-missing`);
+  }
+  return built;
 }
 
 async function launchSidecar(binPath: string, dataDir: string, token: string): Promise<{
@@ -60,16 +78,21 @@ async function stopSidecar(child: ChildProcess): Promise<void> {
 }
 
 describe('Real upstream Anki rslib HTTP sidecar L4 round-trip', () => {
+  let binPath = '';
+
+  beforeAll(() => {
+    binPath = ensureSidecarBinary();
+  }, 15 * 60_000);
+
   it('creates decks & notes, studies with FSRS-6, persists SQLite revlog, exports .apkg, and re-imports into a clean profile', async () => {
-    const binPath = findSidecarBinary();
-    expect(binPath, 'Expected compiled nimi-anki-server binary').not.toBeNull();
+    expect(binPath, 'Expected compiled nimi-anki-server binary').toBeTruthy();
 
     const dirA = mkdtempSync(path.join(os.tmpdir(), 'nimi-anki-a-'));
     const dirB = mkdtempSync(path.join(os.tmpdir(), 'nimi-anki-b-'));
     const tokenA = 'token-profile-a';
     const tokenB = 'token-profile-b';
 
-    const srvA = await launchSidecar(binPath!, dirA, tokenA);
+    const srvA = await launchSidecar(binPath, dirA, tokenA);
     let srvB: { child: ChildProcess; origin: string } | null = null;
     try {
       const apiA = async (urlPath: string, init: RequestInit = {}) => {
@@ -156,7 +179,7 @@ describe('Real upstream Anki rslib HTTP sidecar L4 round-trip', () => {
       expect(apkgBytes.byteLength).toBeGreaterThan(500);
 
       // 4. Launch a brand-new completely clean profile B & import exported .apkg!
-      srvB = await launchSidecar(binPath!, dirB, tokenB);
+      srvB = await launchSidecar(binPath, dirB, tokenB);
       const importRes = await fetch(`${srvB.origin}/api/apkg/import?withScheduling=true`, {
         method: 'POST',
         headers: {
