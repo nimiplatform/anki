@@ -4,50 +4,50 @@ profile: standalone
 app_id: io.github.nimiplatform.anki
 public_slug: anki
 carriers:
-  - managed-web
-  - web
-routing_mode: spa
+  - native
 surface_tone: auto
 access_mode: guest-preview
 locales:
   en:
     display_name: Anki
-    summary: Local-first spaced repetition studio with a real FSRS scheduler, Basic/Reversed/Cloze cards, hierarchical decks, card browser, retention analytics, TSV/CSV/JSON import-export, on-demand Nimi AI Flashcard & Mnemonic Tutor, and cross-app decks integration.
+    summary: Local-first spaced repetition studio powered by genuine upstream Anki rslib (SQLite collection.anki2, official FSRS-6 6.6.2 scheduler, authentic .apkg import and export, Basic/Cloze card rendering, and revlog analytics) with an on-demand Nimi AI Flashcard & Mnemonic Tutor.
   zh:
     display_name: Anki 间隔重复记忆
-    summary: 本地优先的间隔重复学习工作室，内置真实 FSRS 记忆调度引擎、基础/反向/填空卡片、多级牌组、卡片浏览器、记忆留存统计图表、TSV/CSV/JSON 导入导出、按需 Nimi AI 制卡与助记导师以及跨应用牌组接口。
+    summary: 本地优先的间隔重复学习桌面工作室，内置上游原版 Anki rslib Rust 引擎（真实 SQLite collection.anki2、官方 FSRS-6 6.6.2 调度器、标准 .apkg 牌组导入导出、基础/填空卡片渲染与 revlog 复习记录），并支持按需 Nimi AI 制卡与助记导师。
 app_access:
   - runtime.consume
-  - integration.provide
 ai_slots:
   - slot_id: flashcard_tutor
     capability_contract: text.generate
     label: AI Flashcard & Mnemonic Tutor
-    description: Converts raw study notes or topics into atomic Basic and Cloze FSRS flashcards and generates explanations and memorable mnemonics for hard or leech cards.
-    required: true
-remote_access:
-  mode: direct
+    description: Drafts atomic Basic or Cloze flashcards and generates explanations or mnemonics for difficult cards on demand.
+    required: false
 storage_policy:
-  kind: nimi-mediated-default
-build:
-  output_dir: dist/renderer
-  build_command: pnpm run build
-  test_command: pnpm run test:app
-  targets:
-    desktop-universal:
-      payload_path: dist/renderer
-      runtime_entry: payload/index.html
-      build_command: pnpm run build
-    web:
-      payload_path: dist-web
-      runtime_entry: payload/index.html
-      build_command: pnpm run build:web
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: Electron userData within the Nimi host profile (anki-collection/collection.anki2)
+      purpose: Local upstream Anki SQLite collection storing decks, notes, cards, FSRS memory states, and review logs
+      expected_size_band: A few MB to hundreds of MB depending on deck and review history size
+    - path_pattern: Electron userData within the Nimi host profile (anki-collection/collection.media/)
+      purpose: Local media files imported from .apkg decks or attached to notes
+      expected_size_band: Determined by imported Anki deck media
 local_development:
   electron:
     renderer_origin: http://127.0.0.1:4498
-  web:
-    command: pnpm run dev:web
-    local_port: 4498
+    host_source_directory: src-electron
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build:electron:production
+  test_command: pnpm run test:app
+  targets:
+    windows-x86_64:
+      payload_path: dist-electron-package/anki-nimi-shell-win32-x64
+      runtime_entry: payload/anki-nimi-shell.exe
+      build_command: pnpm run build:electron:production
+    macos-aarch64:
+      payload_path: dist-electron-package/anki-nimi-shell-darwin-arm64
+      runtime_entry: payload/anki-nimi-shell.app/Contents/MacOS/anki-nimi-shell
+      build_command: pnpm run build:electron:production
 safety_profile:
   intended_audience: general
   content_descriptors: []

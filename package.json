@@ -1,10 +1,11 @@
 {
   "name": "anki",
-  "version": "0.1.0",
+  "version": "25.9.0",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
-  "description": "Local-first spaced repetition flashcard studio adapted from AGPL-3.0 Anki, featuring a real FSRS scheduler (stability, difficulty, retrievability, live Again/Hard/Good/Easy intervals), Basic/Reversed/Cloze note templates, hierarchical decks, card browser, retention analytics, TSV/CSV/JSON portability, on-demand Nimi AI Flashcard & Mnemonic Tutor, and cross-app decks integration.",
+  "main": "dist-electron/main.js",
+  "description": "Local-first Anki spaced repetition studio powered by genuine upstream Anki rslib (Rust SQLite collection.anki2, official FSRS-6 6.6.2 scheduler, authentic .apkg import/export, Basic/Cloze rendering, revlog analytics) in Nimi Native Electron with an on-demand Nimi AI Flashcard & Mnemonic Tutor.",
   "author": "Damien Elmes and Anki contributors; Nimi adaptation contributors",
   "homepage": "https://github.com/nimiplatform/anki",
   "packageManager": "pnpm@10.34.9",
@@ -15,27 +16,32 @@
   "scripts": {
     "dev": "nimi-app dev --shell electron",
     "dev:shell": "nimi-app dev",
+    "dev:electron": "nimi-app dev --shell electron",
     "dev:renderer": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4498 --strictPort",
-    "dev:web": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4498 --strictPort",
-    "build": "vite build",
-    "build:web": "vite build --mode web --outDir dist-web",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "build:rust": "node ./scripts/build-rslib-server.mjs",
+    "build": "node ./scripts/build-rslib-server.mjs && tsc -p tsconfig.json --noEmit && vite build --base=./",
+    "build:electron": "node ./scripts/build-rslib-server.mjs && tsc -p tsconfig.electron.json && node ./scripts/nimi-bundle-electron-preload.mjs",
+    "build:electron:production": "node ./scripts/nimi-clean-electron-production.mjs && node ./scripts/build-rslib-server.mjs && tsc -p tsconfig.json --noEmit && vite build --base=./ && tsc -p tsconfig.electron.json && node ./scripts/nimi-bundle-electron-preload.mjs && node ./scripts/nimi-package-electron-production.mjs",
+    "typecheck": "tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:app": "vitest run",
+    "test:rust": "node ./scripts/build-rslib-server.mjs --test",
     "sync": "nimi-app sync",
     "check": "nimi-app check",
-    "pack": "nimi-app pack"
+    "pack": "nimi-app pack",
+    "postinstall": "install-electron --no"
   },
   "dependencies": {
-    "@nimiplatform/app-shell": "^0.26.0",
-    "@nimiplatform/sdk": "^0.26.0",
+    "@nimiplatform/app-shell": "^0.28.0",
+    "@nimiplatform/kit": "^0.27.0",
+    "@nimiplatform/sdk": "^0.27.1",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@nimiplatform/app-tools": "^0.17.0",
+    "@electron/packager": "^20.3.0",
+    "@nimiplatform/app-tools": "^0.18.1",
     "@nimiplatform/nimi-coding": "^0.7.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
@@ -45,10 +51,14 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.8.2",
+    "esbuild": "^0.28.2",
     "jsdom": "^31.1.0",
+    "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

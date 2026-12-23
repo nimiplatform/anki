@@ -2,9 +2,12 @@ node_modules/
 .vite/
 dist/
 dist-web/
+dist-rust/
 dist-electron/
 dist-electron-package/
 dist-mobile/
+target/
+out/
 *.nimiapp
 .nimi/local/
 coverage/

@@ -1,13 +1,14 @@
-import type {
-  NimiModelPillIntrinsicProps,
-  NimiShellIntrinsicProps,
-} from '@nimiplatform/app-shell';
+import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      'nimi-shell': NimiShellIntrinsicProps;
-      'nimi-model-pill': NimiModelPillIntrinsicProps;
+      'nimi-shell': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
+        'app-id'?: string;
+      };
+      'nimi-model-pill': DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & {
+        'slot-id'?: string;
+      };
     }
   }
 }
