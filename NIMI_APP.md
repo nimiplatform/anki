@@ -23,4 +23,4 @@ Study spaced-repetition flashcards powered by the genuine upstream Anki Rust lib
 ## Limits and help
 
 - Licensed under **AGPL-3.0-or-later** matching upstream [Anki](https://github.com/ankitects/anki); full source code for both upstream `rslib` and the Nimi adaptation is preserved in this repository.
-- Report Nimi adaptation issues at [nimiplatform/anki](https://github.com/nimiplatform/anki/issues).
+- Report Nimi adaptation issues on the [Nimi issue tracker](https://github.com/nimiplatform/nimi/issues).
